@@ -47,6 +47,10 @@
     "Tippe auf das Herz ♡ bei einem Video oder Suchtreffer.":"Tap the heart ♡ on a video or search result.",
 
 
+    /* Song umbenennen */
+    'Titel, Künstler und Album ändern':'Change title, artist and album', 'Gespeichert':'Saved',
+    'Ändert nur die Anzeige in G04Musik. Die Datei selbst bleibt unverändert.':'Only changes how it is shown in G04Musik. The file itself stays unchanged.',
+
     /* DS-Server (Synology) */
     'Über die DS file-App auswählen':'Choose via the DS file app',
     'Öffnet die Dateiauswahl deines Geräts. Dort DS file wählen, anmelden und Dateien antippen – ohne Einrichtung an der DiskStation.':'Opens your device’s file picker. Choose DS file there, sign in and tap files – no setup on the DiskStation needed.',

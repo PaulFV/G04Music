@@ -505,6 +505,7 @@
       h+='<button class="act act--danger" type="button" data-x="unlist">'+u.ic('trash',18)+'Aus dieser Liste entfernen</button>';
     }
     if(it.kind==='yt') h+='<a class="act" href="'+(it.ytType==='list'?'https://www.youtube.com/playlist?list=':'https://www.youtube.com/watch?v=')+u.esc(it.ytId)+'" target="_blank" rel="noopener">'+u.ic('yt',18)+'Auf YouTube öffnen</a>';
+    if(it.kind==='track') h+='<button class="act" type="button" data-x="edit">'+u.ic('edit',18)+'<span>Umbenennen<small>Titel, Künstler und Album ändern</small></span></button>';
     if(it.kind==='track') h+='<div class="act" style="cursor:default">'+u.ic('info',18)+'<span>'+u.esc(it.fileName||'')+'<small>'+[u.fmt(it.duration),u.bytes(it.size),(it.type||'').replace(/^(audio|video)\//,'').toUpperCase()].filter(function(x){return x&&x!=='–:––';}).join(' · ')+'</small></span></div>';
     if(it.kind==='track') h+='<button class="act act--danger" type="button" data-x="del">'+u.ic('trash',18)+'Aus der Bibliothek löschen</button>';
     if(it.kind==='yt') h+='<button class="act act--danger" type="button" data-x="delyt">'+u.ic('trash',18)+'Aus der Liste entfernen</button>';
@@ -516,6 +517,7 @@
         else if(k==='fav') u.toast(S.toggleFav(it)?'Zu Favoriten hinzugefügt':'Aus Favoriten entfernt');
         else if(k==='toList') listPicker(it);
         else if(k==='shareSong') shareSong(it);
+        else if(k==='edit') editTrackSheet(it);
         else if(k==='up'||k==='down'||k==='unlist'){
           var l=G.lists.get(V.ui.listOpen), ix=l?rawIndex(l,it):-1; if(ix<0) return;
           if(k==='unlist'){ G.lists.removeAt(l.id,ix); u.toast('Aus der Liste entfernt'); }
@@ -525,6 +527,28 @@
         else if(k==='delyt'){ if(P.cur&&P.cur.id===it.id) P.stop(); S.removeYT(it.id); u.toast('Entfernt'); }
       });
     });
+  }
+
+  /* Song umbenennen: Titel, Künstler, Album */
+  function editTrackSheet(it){
+    var f=function(id,icon,label,val){ return '<label class="edit-l" for="'+id+'">'+label+'</label><label class="field">'+u.ic(icon,18)+'<input id="'+id+'" type="text" maxlength="200" autocomplete="off" spellcheck="false" placeholder="'+label+'" value="'+u.esc(val||'')+'"></label>'; };
+    u.sheet('Umbenennen',
+      '<form id="editForm" style="display:flex;flex-direction:column;gap:6px">'+
+      f('edTitle','music','Titel',it.title)+
+      f('edArtist','edit','Künstler',it.artist)+
+      (it.isVideo?'':f('edAlbum','album','Album',it.album))+
+      '<p class="ds-note" style="margin-top:4px">Ändert nur die Anzeige in G04Musik. Die Datei selbst bleibt unverändert.</p>'+
+      '<div class="btn-row" style="justify-content:flex-end;margin-top:6px"><button class="btn btn--ghost" type="button" data-c="0">Abbrechen</button><button class="btn btn--solid" type="submit">Speichern</button></div></form>',
+      function(b){
+        b.addEventListener('click',function(e){ if(e.target.closest('[data-c="0"]')) u.closeSheet(); });
+        u.$('#editForm',b).addEventListener('submit',function(e){
+          e.preventDefault();
+          var t=u.$('#edTitle').value.trim(); if(!t){ u.$('#edTitle').focus(); return; }
+          var ch={title:t,artist:u.$('#edArtist').value}; var al=u.$('#edAlbum'); if(al) ch.album=al.value;
+          u.closeSheet();
+          G.library.update(it.id,ch).then(function(ok){ if(ok){ u.toast('Gespeichert'); V.refresh(); V.renderNP(); } });
+        });
+      });
   }
 
   function showQueue(){

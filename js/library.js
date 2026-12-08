@@ -159,6 +159,25 @@
     });
   };
 
+  /* Titel, Künstler, Album ändern – nur in der App, die Datei selbst bleibt unverändert */
+  L.update = function(id, ch){
+    var t=L.get(id); if(!t) return Promise.resolve(false);
+    ['title','artist','album'].forEach(function(k){ if(ch[k]!=null) t[k]=String(ch[k]).trim(); });
+    if(!t.title) t.title=t.fileName||'Ohne Titel';
+    t.edited=true; toItem(t);
+    var meta={}; Object.keys(t).forEach(function(k){ if(k!=='kind'&&k!=='art'&&k!=='sub') meta[k]=t[k]; });
+    return G.db.updateTrack(meta).then(function(){
+      sort();
+      /* Kopien in Favoriten, Verlauf und Listen mitziehen */
+      var fix=function(x){ if(x&&x.kind==='track'&&x.id===id){ x.title=t.title; x.sub=t.sub; if('artist' in x) x.artist=t.artist||''; if('album' in x) x.album=t.album||''; } };
+      var S=G.store; S.favs.forEach(fix); S.history.forEach(fix); S.save('favs'); S.save('history');
+      if(G.lists){ G.lists.all.forEach(function(l){ l.items.forEach(fix); }); u.ls.set('playlists',G.lists.all); }
+      var P=G.player; if(P&&P.cur&&P.cur.kind==='track'&&P.cur.id===id&&P.refreshSession) P.refreshSession();
+      G.store.emit('library'); G.store.emit('player');
+      return true;
+    });
+  };
+
   L.remove = function(id){
     return G.db.remove(id).then(function(){
       if(urls[id]){ URL.revokeObjectURL(urls[id]); delete urls[id]; }
